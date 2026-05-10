@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CogniQuest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- All screens hidden by default; JS reveals the correct one -->
+  <style>
+    .screen { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- Theme toggle (fixed, always visible) -->
+<button class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</button>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SIGNUP SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="signupScreen" class="screen">
+  <div class="auth-card">
+    <div class="auth-logo">Cogni<span>Quest</span></div>
+    <div class="auth-subtitle">Create your account to get started</div>
+    <h2>Sign Up</h2>
+    <form id="signupForm">
+      <div class="form-group">
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" type="email" placeholder="your@email.com" autocomplete="email" required />
+      </div>
+      <div class="form-group">
+        <label for="signupUsername">Username</label>
+        <input id="signupUsername" type="text" placeholder="3–20 chars, letters/numbers/_" autocomplete="off" required />
+      </div>
+      <div class="form-group">
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" placeholder="At least 6 characters" required />
+      </div>
+      <div class="form-group">
+        <label for="signupConfirmPassword">Confirm Password</label>
+        <input id="signupConfirmPassword" type="password" placeholder="Re-enter your password" required />
+      </div>
+      <button class="btn-primary" type="submit">Create Account</button>
+    </form>
+    <div id="signupMessage" class="auth-message"></div>
+    <div class="auth-switch">Already have an account? <a href="#" id="toLogin">Log in</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen">
+  <div class="auth-card">
+    <div class="auth-logo">Cogni<span>Quest</span></div>
+    <div class="auth-subtitle">Welcome back — log in to continue</div>
+    <h2>Log In</h2>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginUsername">Email or Username</label>
+        <input id="loginUsername" type="text" placeholder="Your email or username" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password" required />
+      </div>
+      <div class="form-group remember-row">
+        <label class="remember-label">
+          <input type="checkbox" id="rememberMe" />
+          <span>Remember me</span>
+        </label>
+      </div>
+      <button class="btn-primary" type="submit">Log In</button>
+    </form>
+    <div id="loginMessage" class="auth-message"></div>
+    <div class="auth-switch">Don't have an account? <a href="#" id="toSignup">Sign up</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     COURSE SELECTION SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="courseSelectScreen" class="screen">
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="course-select-header">
+    <div class="welcome-greeting" id="welcomeGreeting"></div>
+    <h1>Choose a Course</h1>
+    <p>Select a course to start a quiz session. Your progress and scores are tracked separately per course.</p>
+  </div>
+
+  <div class="course-grid" id="courseGrid">
+    <!-- Cards injected by renderCourseCards() -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     HOME / QUIZ CONFIG SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="homeScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost" id="backToCoursesBtn">← Courses</button>
+      <button class="btn-ghost" id="homeLeaderboardBtn">🏆 Leaderboard</button>
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="home-inner">
+    <!-- Course info banner -->
+    <div class="home-course-banner">
+      <div id="homeCourseInfo"></div>
+    </div>
+
+    <!-- Resume bar -->
+    <div class="resume-bar" id="resumeBar">
+      <span id="resumeText">Resume in-progress quiz</span>
+      <button class="btn-resume" id="resumeBtn">Resume →</button>
+    </div>
+
+    <div class="home-header">
+      <h2>Configure Quiz</h2>
+    </div>
+
+    <!-- Chapter selection -->
+    <div class="config-section">
+      <div class="config-label">Chapters</div>
+      <div class="btn-group" id="chapterButtons">
+        <!-- Injected dynamically per course -->
+      </div>
+      <div class="chapter-controls">
+        <button class="btn-chapter-ctrl" id="selectAllChaptersBtn">All</button>
+        <button class="btn-chapter-ctrl" id="deselectAllChaptersBtn">None</button>
+      </div>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="config-section">
+      <div class="config-label">Difficulty</div>
+      <div class="btn-group">
+        <button class="diff-btn active" data-diff="all">All</button>
+        <button class="diff-btn" data-diff="easy">Easy</button>
+        <button class="diff-btn" data-diff="medium">Medium</button>
+        <button class="diff-btn" data-diff="hard">Hard</button>
+      </div>
+    </div>
+
+    <!-- Question count -->
+    <div class="config-section">
+      <div class="config-label">Number of Questions</div>
+      <div class="btn-group">
+        <button class="count-btn" data-count="10">10</button>
+        <button class="count-btn active" data-count="20">20</button>
+        <button class="count-btn" data-count="30">30</button>
+        <button class="count-btn" data-count="50">50</button>
+        <button class="count-btn" data-count="100">100</button>
+        <button class="count-btn" data-count="all">All</button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="config-section">
+      <div class="config-label">Session Timer</div>
+      <div class="btn-group">
+        <button class="timer-btn active" data-timer="on">⏱ Timer</button>
+        <button class="timer-btn" data-timer="off">No Timer</button>
+      </div>
+      <div class="timer-note" id="timerNote">Time is based on question count</div>
+    </div>
+
+    <!-- Shuffle -->
+    <div class="config-section">
+      <div class="config-label">Question Order</div>
+      <div class="btn-group">
+        <button class="shuffle-btn active" data-shuffle="on">🔀 Shuffle</button>
+        <button class="shuffle-btn" data-shuffle="off">In Order</button>
+      </div>
+    </div>
+
+    <div class="start-btn-wrap">
+      <button class="btn-start" id="startQuizBtn">Start Quiz →</button>
+      <button class="btn-study" id="startStudyBtn">📖 Study Mode</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     QUIZ SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="quizScreen" class="screen">
+  <div class="quiz-main">
+    <!-- Progress bar -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <!-- Quiz header -->
+    <div class="quiz-header">
+      <span class="quiz-counter" id="questionCounter">Question 1 of 20</span>
+      <div class="quiz-meta">
+        <span class="chapter-label" id="chapterLabel">Chapter 1 · Easy</span>
+        <span class="type-badge" id="questionType">MCQ</span>
+        <span id="timerDisplay"></span>
+      </div>
+    </div>
+
+    <!-- Question card -->
+    <div class="question-card">
+      <p class="question-text" id="questionText"></p>
+    </div>
+
+    <!-- MCQ / TF Options -->
+    <div class="options-container" id="optionsContainer"></div>
+
+    <!-- Short Answer -->
+    <div class="short-answer-wrap" id="shortAnswerContainer">
+      <textarea id="shortAnswerInput" placeholder="Type your answer here…" rows="3"></textarea>
+      <button class="btn-submit-sa" id="shortAnswerSubmit">Submit Answer</button>
+    </div>
+
+    <!-- Review / Explanation -->
+    <div class="review-container" id="reviewContainer">
+      <div class="review-label">Correct Answer</div>
+      <div class="correct-answer" id="correctAnswerText"></div>
+      <div class="review-label" style="margin-top:6px">Explanation</div>
+      <div class="explanation-text" id="explanationText"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="quiz-nav">
+      <button class="btn-nav" id="prevBtn">← Back</button>
+      <button class="btn-save-exit" id="saveExitBtn">💾 Save & Exit</button>
+      <button class="btn-nav" id="nextBtn">Next →</button>
+    </div>
+
+    <!-- End quiz confirm inline -->
+    <div class="end-quiz-bar" id="endQuizBar">
+      <button class="btn-end-quiz" id="endQuizBtn">🏁 End Quiz</button>
+    </div>
+    <div class="end-quiz-confirm" id="endQuizConfirm">
+      <span>Unanswered questions will count as wrong. Submit now?</span>
+      <div class="confirm-actions">
+        <button class="btn-confirm-yes" id="endQuizConfirmYes">Submit</button>
+        <button class="btn-confirm-no" id="endQuizConfirmNo">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save toast notification -->
+<div class="save-toast" id="saveToast">✅ Progress saved!</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     RESULTS SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="resultsScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="results-inner">
+    <h2>Quiz Results</h2>
+    <div class="result-course-label" id="resultCourseLabel"></div>
+
+    <!-- Score ring -->
+    <div class="score-ring-wrap">
+      <svg class="score-ring-svg" width="130" height="130" viewBox="0 0 130 130">
+        <circle class="score-ring-track" cx="65" cy="65" r="54" />
+        <circle class="score-ring-fill" id="scoreRing" cx="65" cy="65" r="54"
+          stroke-dasharray="339.3" stroke-dashoffset="339.3"
+          transform="rotate(-90 65 65)" />
+        <text class="score-ring-text" x="65" y="70" text-anchor="middle" id="scorePercent">0%</text>
+      </svg>
+      <div class="grade-message" id="gradeMessage"></div>
+      <div class="personal-best" id="personalBestDisplay"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="scoreCorrect">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="scoreTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="scoreTime">0s</div>
+        <div class="stat-label">Time</div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="results-actions">
+      <button class="btn-result accent" id="retakeBtn">🔁 Retake Quiz</button>
+      <button class="btn-result" id="reviewWrongBtn">❌ Review Wrong</button>
+      <button class="btn-result" id="leaderboardBtn">🏆 Leaderboard</button>
+      <button class="btn-result" id="backHomeBtn">⚙️ New Quiz</button>
+      <button class="btn-result" id="shareBtn">📤 Share Result</button>
+    </div>
+
+    <!-- Chapter breakdown -->
+    <div class="chapter-breakdown" id="chapterBreakdown">
+      <div class="breakdown-title">Chapter Breakdown</div>
+      <div id="breakdownList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     LEADERBOARD SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="leaderboardScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="leaderboard-inner">
+    <div class="lb-header">
+      <h2>🏆 Leaderboard</h2>
+      <button class="btn-ghost" id="leaderboardBackBtn">← Back</button>
+    </div>
+    <div class="lb-course-label" id="leaderboardCourseLabel"></div>
+
+    <table class="leaderboard-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Score</th>
+          <th>Correct</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     WRONG ANSWER REVIEW SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="reviewWrongScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost" id="reviewWrongBackBtn">← Back to Results</button>
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+  <div class="review-wrong-inner">
+    <div class="rw-header">
+      <h2>❌ Wrong Answers</h2>
+      <div class="rw-subtitle" id="rwSubtitle"></div>
+    </div>
+    <div id="wrongAnswerList"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     STUDY MODE SCREEN
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="studyScreen" class="screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">Cogni<span>Quest</span></div>
+    <div class="top-bar-actions">
+      <button class="btn-ghost" id="studyExitBtn">← Exit Study</button>
+      <button class="btn-ghost signOutBtn">Sign Out</button>
+    </div>
+  </div>
+  <div class="study-main">
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="studyProgressFill" style="width:0%"></div>
+    </div>
+    <div class="study-header">
+      <span class="quiz-counter" id="studyCounter">Card 1 of 20</span>
+      <div class="quiz-meta">
+        <span class="chapter-label" id="studyChapterLabel"></span>
+        <span class="study-score-pill" id="studyScorePill">✅ 0 &nbsp;❌ 0</span>
+      </div>
+    </div>
+
+    <!-- Flashcard -->
+    <div class="flashcard" id="flashcard">
+      <div class="flashcard-front">
+        <div class="fc-label">Question</div>
+        <p class="fc-question" id="studyQuestion"></p>
+        <button class="btn-reveal" id="revealBtn">Reveal Answer →</button>
+      </div>
+      <div class="flashcard-back" id="flashcardBack">
+        <div class="fc-answer-wrap">
+          <div class="fc-label">Answer</div>
+          <div class="fc-answer" id="studyAnswer"></div>
+        </div>
+        <div class="fc-explanation-wrap">
+          <div class="fc-label">Explanation</div>
+          <div class="fc-explanation" id="studyExplanation"></div>
+        </div>
+        <div class="study-rating">
+          <button class="btn-knew" id="knewItBtn">✅ Knew it</button>
+          <button class="btn-didnt" id="didntKnowBtn">❌ Didn't know</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SCRIPTS  (order matters: courses → firebase → engine)
+     firebase.js is an ES module; script.js loads after as a regular script
+═══════════════════════════════════════════════════════════════════════════ -->
+<script src="courses.js"></script>
+<script type="module" src="firebase.js"></script>
+<script defer src="script.js"></script>
+
+<!-- Remove the style block that hides screens after JS loads -->
+<script>
+  document.querySelector('style').remove();
+</script>
+</body>
+</html>
